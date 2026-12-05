@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PharmaBot — AI Document Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+
+<!-- Ambient background -->
+<div class="bg-grid"></div>
+<div class="bg-orb orb-1"></div>
+<div class="bg-orb orb-2"></div>
+
+<div class="app-shell">
+
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2V9M9 21H5a2 2 0 0 1-2-2V9m0 0h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">PharmaBot</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="sidebar-section">
+      <label class="section-label">Upload Documents</label>
+      <p class="hint-text">Supported: PDF, DOCX, PPTX, XLS, XLSX, TXT</p>
+      <div class="drop-zone" id="dropZone">
+        <div class="drop-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" stroke="currentColor" stroke-width="1.8"/>
+            <polyline points="14 2 14 8 20 8" stroke="currentColor" stroke-width="1.8"/>
+            <line x1="12" y1="18" x2="12" y2="12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            <polyline points="9 15 12 12 15 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="drop-text">Drop documents here</p>
+        <p class="drop-sub">or <span class="browse-link" id="browseBtn">browse files</span></p>
+        <input type="file" id="fileInput" multiple accept=".pdf,.docx,.pptx,.xls,.xlsx,.txt" style="display:none"/>
+      </div>
+
+      <div class="upload-progress hidden" id="uploadProgress">
+        <div class="progress-bar-wrap">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <span class="progress-label" id="progressLabel">Processing...</span>
+      </div>
+
+      <button class="btn-upload hidden" id="uploadBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <polyline points="17 8 12 3 7 8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <line x1="12" y1="3" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Upload &amp; Process
+      </button>
+    </div>
+
+    <!-- Documents -->
+    <div class="sidebar-section flex-grow">
+      <div class="section-label-row">
+        <label class="section-label">Loaded Documents</label>
+        <button class="text-btn danger" id="clearBtn">Clear all</button>
+      </div>
+      <div class="doc-list" id="docList">
+        <div class="empty-docs">
+          <p>No documents loaded</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="stats-row" id="statsRow">
+        <span id="statsChunks">0 chunks indexed</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── MAIN CHAT ── -->
+  <main class="chat-main">
+    <header class="chat-header">
+      <button class="mobile-menu-btn" id="mobileMenuBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="chat-title">
+        <h1>Pharmaceutical AI Assistant</h1>
+        <p class="chat-subtitle">RAG-powered document intelligence</p>
+      </div>
+      <div class="header-badges">
+        <span class="badge badge-groq">Groq LLM</span>
+        <span class="badge badge-faiss">Local Search</span>
+      </div>
+    </header>
+
+    <div class="messages-wrap" id="messagesWrap">
+      <!-- Welcome screen -->
+      <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-icon">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h2>Ready to assist</h2>
+        <p>Upload pharmaceutical PDFs in the sidebar, then ask questions about drug interactions, dosages, clinical trials, or any content from your documents.</p>
+        <div class="example-queries">
+          <p class="example-label">Try asking:</p>
+          <button class="example-chip" onclick="setQuery(this)">What are the contraindications for this drug?</button>
+          <button class="example-chip" onclick="setQuery(this)">Summarize the dosage guidelines</button>
+          <button class="example-chip" onclick="setQuery(this)">List all drug interactions mentioned</button>
+          <button class="example-chip" onclick="setQuery(this)">What are the side effects?</button>
+        </div>
+      </div>
+
+      <div class="messages-list" id="messagesList"></div>
+    </div>
+
+    <!-- Input -->
+    <div class="input-area">
+      <div class="input-wrap">
+        <textarea
+          id="queryInput"
+          placeholder="Ask anything about your pharmaceutical documents..."
+          rows="1"
+          class="query-textarea"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" title="Send message">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <line x1="22" y1="2" x2="11" y2="13" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            <polygon points="22 2 15 22 11 13 2 9 22 2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <p class="input-hint">PharmaBot answers based on uploaded documents only. Always verify with a licensed pharmacist.</p>
+    </div>
+  </main>
+
+</div>
+
+<script src="/js/main.js"></script>
+</body>
+</html>

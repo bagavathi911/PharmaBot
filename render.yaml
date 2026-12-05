@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: pharmabot
+    runtime: python
+    plan: standard
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 1 --threads 2 --timeout 120 app:app
+    healthCheckPath: /api/documents
+    disk:
+      name: pharmabot-data
+      mountPath: /var/data
+      sizeGB: 2
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b,openai/gpt-oss-120b
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: VECTOR_STORE_PATH
+        value: /var/data/vector_store
